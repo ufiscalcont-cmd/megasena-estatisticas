@@ -89,7 +89,8 @@
     return [...mapa.values()].sort((a, b) => a[0] - b[0]);
   }
 
-  const ehVirada = (reg) => reg[1].slice(5) === '12-31';
+  // Mega da Virada: sorteio de 31/12 (o de 2025 foi adiado e saiu com data de 01/01/2026)
+  const ehVirada = (reg) => reg[1].slice(5) === '12-31' || reg[1].slice(5) === '01-01';
 
   /** Filtro por período: {ultimos, de, ate (concurso), anoDe, anoAte, virada, diaSemana} */
   function filtrar(lista, f = {}) {
