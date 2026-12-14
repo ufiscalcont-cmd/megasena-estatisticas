@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estatísticas da Mega-Sena — uFiscal</title>
+<meta name="description" content="Frequência, atrasos, padrões, ciclos e conferência de jogos da Mega-Sena com margem de erro em cada número. Ferramenta gratuita da uFiscal.">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <div class="topo">
+    <a href="https://www.ufiscal.com.br" aria-label="uFiscal"><img src="assets/logo-ufiscal.png" alt="uFiscal — Inteligência em negócios"></a>
+    <nav><a href="https://www.ufiscal.com.br">Site</a><a href="https://wa.me/5575999428001">Fale com a gente</a></nav>
+  </div>
+  <div class="hero"><div>
+    <h1>Estatísticas da Mega-Sena</h1>
+    <p>Todos os concursos desde 1996, com a margem de erro ao lado de cada número. O objetivo é mostrar o que os dados dizem e o tamanho da incerteza, não prometer acerto.</p>
+    <div class="abas" role="tablist">
+      <button role="tab" data-aba="painel" aria-selected="true">Painel</button>
+      <button role="tab" data-aba="frequencia">Frequência e atraso</button>
+      <button role="tab" data-aba="padroes">Padrões</button>
+      <button role="tab" data-aba="combinacoes">Duplas e trios</button>
+      <button role="tab" data-aba="conferir">Conferir jogo</button>
+      <button role="tab" data-aba="gerador">Gerador</button>
+      <button role="tab" data-aba="resultados">Resultados</button>
+      <button role="tab" data-aba="metodo">Como ler</button>
+    </div>
+  </div></div>
+</header>
+
+<div class="risco" id="barraRisco" aria-live="polite">Carregando resultados…</div>
+
+<main>
+  <section class="card filtros" id="filtros">
+    <div class="row">
+      <label class="mini">Período
+        <select id="fPeriodo">
+          <option value="todos">Todos os concursos</option>
+          <option value="10">Últimos 10</option>
+          <option value="50">Últimos 50</option>
+          <option value="100">Últimos 100</option>
+          <option value="300">Últimos 300</option>
+          <option value="1000">Últimos 1.000</option>
+          <option value="anos">Intervalo de anos</option>
+          <option value="concursos">Intervalo de concursos</option>
+          <option value="virada">Só Mega da Virada</option>
+        </select>
+      </label>
+      <label class="mini oculto" data-p="anos">De <input type="number" id="fAnoDe" min="1996" max="2100" inputmode="numeric"></label>
+      <label class="mini oculto" data-p="anos">Até <input type="number" id="fAnoAte" min="1996" max="2100" inputmode="numeric"></label>
+      <label class="mini oculto" data-p="concursos">Do nº <input type="number" id="fDe" min="1" inputmode="numeric"></label>
+      <label class="mini oculto" data-p="concursos">Ao nº <input type="number" id="fAte" min="1" inputmode="numeric"></label>
+      <label class="mini">Dia
+        <select id="fDia"><option value="">Todos</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="6">Sábado</option></select>
+      </label>
+    </div>
+    <p class="ref" id="resumoFiltro"></p>
+  </section>
+
+  <!-- PAINEL -->
+  <section class="painel ativo" id="painel" role="tabpanel">
+    <div class="layout">
+      <div>
+        <div class="card"><h2>Último concurso</h2><div id="ultimo"></div></div>
+        <div class="card"><h2>Próximo concurso</h2><div id="proximo"></div></div>
+        <div class="card"><h2>O sorteio é equilibrado?</h2><div id="aderencia"></div></div>
+      </div>
+      <div>
+        <div class="card"><h2>Destaques do período</h2><div id="destaques"></div></div>
+        <div class="card"><h2>Ciclo das dezenas</h2><div id="ciclo"></div></div>
+        <div class="card"><h2>Prêmios</h2><div id="premios"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FREQUÊNCIA -->
+  <section class="painel" id="frequencia" role="tabpanel">
+    <div class="card">
+      <h2>Mapa do volante</h2>
+      <div class="row legenda-mapa">
+        <span><i class="q q1"></i> menos sorteada</span><span><i class="q q5"></i> mais sorteada</span>
+        <span><i class="q q3 marca"></i> fora da margem do acaso</span>
+      </div>
+      <div id="mapa" class="volante grande"></div>
+      <p class="info" id="notaMapa"></p>
+    </div>
+    <div class="card">
+      <h2>Tabela por dezena</h2>
+      <p class="ref">Toque no título da coluna para ordenar. “Margem” é o intervalo de 95% da frequência observada. “Faixa do acaso” é quanto cada dezena deveria sair, ±1,96 desvio, se o sorteio for justo.</p>
+      <div class="scroll"><table id="tabFreq" class="ordenavel"></table></div>
+    </div>
+  </section>
+
+  <!-- PADRÕES -->
+  <section class="painel" id="padroes" role="tabpanel">
+    <p class="info">Cada gráfico compara o que aconteceu (barra preta) com o que a matemática espera de um sorteio justo (faixa cinza = margem de erro de 95%). Barra dentro da faixa: o acaso explica.</p>
+    <div class="grade2" id="graficosPadroes"></div>
+    <div class="card"><h2>Soma das seis dezenas</h2><div id="graficoSoma"></div><div id="notaSoma"></div></div>
+  </section>
+
+  <!-- COMBINAÇÕES -->
+  <section class="painel" id="combinacoes" role="tabpanel">
+    <div class="info" id="notaComb"></div>
+    <div class="layout">
+      <div class="card"><h2>Duplas que mais saíram juntas</h2><div class="scroll" id="tabDuplas"></div></div>
+      <div class="card"><h2>Trios que mais saíram juntos</h2><div class="scroll" id="tabTrios"></div></div>
+    </div>
+  </section>
+
+  <!-- CONFERIR -->
+  <section class="painel" id="conferir" role="tabpanel">
+    <div class="layout">
+      <div class="card">
+        <h2>Marque de 6 a 20 dezenas</h2>
+        <div id="volConf" class="volante"></div>
+        <div class="row" style="margin-top:12px">
+          <input type="text" id="txtConf" placeholder="ou digite: 05 12 23 34 45 56" aria-label="Dezenas digitadas">
+          <button class="btn sm" id="btnLimparConf">Limpar</button>
+        </div>
+      </div>
+      <div class="card"><h2>Resultado</h2><div id="resConf"><p class="res-vazio">Escolha pelo menos 6 dezenas.</p></div></div>
+    </div>
+  </section>
+
+  <!-- GERADOR -->
+  <section class="painel" id="gerador" role="tabpanel">
+    <div class="card">
+      <h2 id="tituloSug">Jogo sugerido para o próximo concurso</h2>
+      <p class="aviso-forte">A chance de acertar a sena continua 1 em 50.063.860, igual a qualquer outro jogo de 6 dezenas. O que a sugestão faz é evitar as combinações que muita gente marca (datas, sequências, desenhos no volante, resultados antigos). Se o jogo for premiado, o risco de dividir o prêmio com outros ganhadores fica menor.</p>
+      <div class="row"><label class="mini">Quantos jogos <select id="sugQtd"><option>1</option><option>3</option><option>5</option><option>10</option></select></label><button class="btn pri" id="btnSugerir">Gerar jogo sugerido</button></div>
+      <div id="resSug" style="margin-top:12px"></div>
+    </div>
+    <div class="layout">
+      <div class="card">
+        <h2>Gerar jogos aleatórios</h2>
+        <p class="aviso-forte">Nenhum filtro aumenta a chance de ganhar. Todas as 50.063.860 combinações de 6 dezenas têm a mesma probabilidade. Os filtros só servem para montar jogos no formato que você prefere.</p>
+        <div class="grid">
+          <div class="campo"><label for="gQtd">Quantos jogos</label><input type="number" id="gQtd" value="5" min="1" max="100" inputmode="numeric"></div>
+          <div class="campo"><label for="gDez">Dezenas por jogo</label><select id="gDez"></select></div>
+          <div class="campo larga"><label for="gFixas">Dezenas fixas</label><input type="text" id="gFixas" placeholder="ex.: 10 23"></div>
+          <div class="campo larga"><label for="gExcl">Dezenas excluídas</label><input type="text" id="gExcl" placeholder="ex.: 1 2 60"></div>
+        </div>
+        <details class="mais"><summary>Filtros de formato (só para jogos de 6)</summary>
+          <div class="grid">
+            <div class="campo"><label for="gParMin">Pares mínimo</label><input type="number" id="gParMin" min="0" max="6" inputmode="numeric"></div>
+            <div class="campo"><label for="gParMax">Pares máximo</label><input type="number" id="gParMax" min="0" max="6" inputmode="numeric"></div>
+            <div class="campo"><label for="gSomaMin">Soma mínima</label><input type="number" id="gSomaMin" min="21" max="345" inputmode="numeric"></div>
+            <div class="campo"><label for="gSomaMax">Soma máxima</label><input type="number" id="gSomaMax" min="21" max="345" inputmode="numeric"></div>
+            <div class="campo"><label for="gConsec">Máx. pares consecutivos</label><input type="number" id="gConsec" min="0" max="5" inputmode="numeric"></div>
+            <div class="campo"><label for="gLinha">Máx. dezenas por linha</label><input type="number" id="gLinha" min="1" max="6" inputmode="numeric"></div>
+          </div>
+        </details>
+        <div class="row" style="margin-top:14px"><button class="btn pri" id="btnGerar">Gerar</button></div>
+      </div>
+      <div class="card"><h2>Jogos</h2><div id="resGer"><p class="res-vazio">Os jogos aparecem aqui.</p></div></div>
+    </div>
+  </section>
+
+  <!-- RESULTADOS -->
+  <section class="painel" id="resultados" role="tabpanel">
+    <div class="card">
+      <h2>Todos os resultados</h2>
+      <div class="row"><input type="text" id="busca" placeholder="Buscar por concurso, data (2025) ou dezenas (10 23)" aria-label="Buscar"></div>
+      <div class="scroll" style="margin-top:10px"><table id="tabRes"></table></div>
+      <div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn sm" id="pgAnt">‹ Anterior</button><span class="ref" id="pgInfo"></span><button class="btn sm" id="pgProx">Próxima ›</button></div>
+    </div>
+  </section>
+
+  <!-- MÉTODO -->
+  <section class="painel" id="metodo" role="tabpanel">
+    <div class="card texto">
+      <h2>Como ler os números</h2>
+      <h3>Margem de erro</h3>
+      <p>Toda frequência aqui é uma estimativa tirada de uma amostra finita de concursos. Por isso cada percentual vem com um intervalo de 95% (método de Wilson). Na prática: se o mesmo sorteio fosse repetido muitas vezes, em 95 de cada 100 vezes o valor verdadeiro estaria dentro daquele intervalo. Quanto menos concursos no filtro, maior a margem. Com 10 concursos ela é enorme e quase nada pode ser concluído.</p>
+      <h3>Faixa do acaso</h3>
+      <p>Num sorteio justo, cada dezena tem 10% de chance de sair em cada concurso (6 de 60). A faixa do acaso é o esperado mais ou menos 1,96 desvio-padrão. Ficar fora dela não prova nada sozinho: com 60 dezenas, umas 3 vão ficar fora por puro acaso, o que é exatamente o que se espera de 5% de 60.</p>
+      <h3>Teste qui-quadrado</h3>
+      <p>Junta as 60 dezenas num número só e pergunta: a diferença entre as que mais saem e as que menos saem é maior do que o acaso produziria? O “valor-p” é a chance de ver uma diferença assim ou maior num sorteio perfeitamente justo. Valor-p acima de 5% significa que o histórico é compatível com sorteio equilibrado.</p>
+      <h3>Atraso</h3>
+      <p>Uma dezena “atrasada” não tem mais chance de sair no próximo concurso. As bolas não têm memória. A coluna “chance do atraso” mostra quão comum é um atraso desse tamanho: 0,9 elevado ao número de concursos sem sair.</p>
+      <h3>Duplas e trios</h3>
+      <p>Existem 1.770 duplas e 34.220 trios possíveis. Quando se escolhe o topo de uma lista tão grande, é natural que ele apareça acima da faixa do acaso: alguém tem que ficar em primeiro. Isso se chama problema das comparações múltiplas.</p>
+      <h3>Por que não existe exatidão</h3>
+      <p>Cada concurso é independente. Nenhuma estatística do passado muda a probabilidade do próximo sorteio. O que esta ferramenta faz é descrever o histórico com honestidade, mostrando o tamanho da incerteza e o risco real de cada aposta.</p>
+      <h3>De onde vêm os dados</h3>
+      <p>Resultados oficiais da Caixa, baixados automaticamente depois de cada sorteio (terça, quinta e sábado). Se a Caixa estiver fora do ar, usamos um espelho público dos mesmos dados. Sempre confira o resultado oficial no site ou app Loterias Caixa.</p>
+      <p class="ref" id="fonteDados"></p>
+    </div>
+  </section>
+</main>
+
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<footer class="site"><div class="in">
+  <div><img src="assets/logo-ufiscal.png" alt="uFiscal"><p style="margin-top:10px">Contabilidade · Assessoria Tributária · Consultoria Contábil</p><p>Paripiranga/BA · atendendo Bahia e Sergipe</p></div>
+  <div><p><b style="color:#fff">Contato</b></p><p>WhatsApp: <a href="https://wa.me/5575999428001">(75) 99942-8001</a></p><p>E-mail: ufiscal.cont@gmail.com</p><p>Instagram: <a href="https://instagram.com/ufiscal.cont">@ufiscal.cont</a></p><p><a href="https://www.ufiscal.com.br">www.ufiscal.com.br</a></p></div>
+  <div><p class="small">Ferramenta informativa, sem vínculo com a Caixa. Estatística do passado não prevê sorteios futuros e nenhuma estratégia aumenta a chance de acerto. Jogue com responsabilidade e só o que pode perder. Proibido para menores de 18 anos.</p></div>
+</div></footer>
+
+<script src="stats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
